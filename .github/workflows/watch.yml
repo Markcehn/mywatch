@@ -1,0 +1,24 @@
+name: termin-watch
+on:
+  schedule:
+    - cron: "*/5 * * * *"      # every 5 min (GitHub may delay a few minutes)
+  workflow_dispatch:           # run by hand from the Actions tab
+    inputs:
+      test:
+        description: "Send a test notification only"
+        type: boolean
+        default: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check appointments
+        env:
+          DEADLINE: "2027-02-08"
+          SERVICE_ID: "144511"
+          DURATION: "20"
+          TEST_NOTIFY: ${{ inputs.test || 'false' }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python3 check.py
